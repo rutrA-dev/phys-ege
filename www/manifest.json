@@ -1,0 +1,30 @@
+{
+  "name": "ЕГЭ Физика · ФИПИ 2026",
+  "short_name": "ЕГЭ Физика",
+  "description": "Карточки Anki с TeX-формулами для ЕГЭ по физике (151 карточек, кодификатор ФИПИ 2026 + обоснования 2-й части)",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#11111b",
+  "theme_color": "#11111b",
+  "lang": "ru",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

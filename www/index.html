@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#11111b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>ЕГЭ Физика · ФИПИ 2026</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
+  <script src="./vendor/katex/katex.min.js"></script>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #11111b;
+      --surface: #181825;
+      --card: #1e1e2e;
+      --card-elev: #26263a;
+      --border: rgba(205, 214, 244, 0.09);
+      --text: #cdd6f4;
+      --muted: #9399b2;
+      --accent: #89b4fa;
+      --accent-soft: rgba(137, 180, 250, 0.14);
+      --ok: #a6e3a1;
+      --ok-soft: rgba(166, 227, 161, 0.14);
+      --bad: #f38ba8;
+      --bad-soft: rgba(243, 139, 168, 0.14);
+      --fipi: #cba6f7;
+      --fipi-soft: rgba(203, 166, 247, 0.14);
+      --shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
+    }
+    :root[data-theme="light"] {
+      --bg: #eff1f5;
+      --surface: #e6e9ef;
+      --card: #ffffff;
+      --card-elev: #f5f7fb;
+      --border: rgba(76, 79, 105, 0.12);
+      --text: #4c4f69;
+      --muted: #6c6f85;
+      --accent: #1e66f5;
+      --accent-soft: rgba(30, 102, 245, 0.11);
+      --ok: #40a02b;
+      --ok-soft: rgba(64, 160, 43, 0.12);
+      --bad: #d20f39;
+      --bad-soft: rgba(210, 15, 57, 0.12);
+      --fipi: #8839ef;
+      --fipi-soft: rgba(136, 57, 239, 0.11);
+      --shadow: 0 14px 32px rgba(76, 79, 105, 0.1);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      overscroll-behavior: none;
+    }
+    .app {
+      max-width: 480px; margin: 0 auto; min-height: 100dvh;
+      display: flex; flex-direction: column;
+      padding-bottom: calc(74px + env(safe-area-inset-bottom));
+    }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: calc(14px + env(safe-area-inset-top)) 18px 12px;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent); box-shadow: 0 0 14px var(--accent);
+    }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand span { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .icon-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      width: 38px; height: 38px; border-radius: 12px; cursor: pointer;
+      display: grid; place-items: center; font-size: 16px;
+    }
+    main { flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .screen { display: none; flex-direction: column; gap: 14px; }
+    .screen.active { display: flex; }
+
+    .hero {
+      background: linear-gradient(145deg, var(--card), var(--surface));
+      border: 1px solid var(--border); border-radius: 20px; padding: 16px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .hero-top { display: flex; justify-content: space-between; align-items: center; }
+    .hero-num { font-size: 25px; font-weight: 800; letter-spacing: -0.03em; }
+    .hero-sub { font-size: 12px; color: var(--muted); }
+    .bar { height: 7px; background: var(--card-elev); border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--ok)); border-radius: 99px; transition: width .35s ease; }
+
+    .mix-btn {
+      width: 100%; border: none; border-radius: 16px; padding: 14px 16px;
+      background: var(--accent); color: #11111b; font-weight: 700; font-size: 15px;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+    }
+    .mix-btn small { opacity: 0.78; font-weight: 600; font-size: 12px; }
+
+    .decks { display: flex; flex-direction: column; gap: 10px; }
+    .deck {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 13px 14px; cursor: pointer; display: flex; align-items: center; gap: 12px;
+      transition: transform .12s ease;
+    }
+    .deck:active { transform: scale(0.985); }
+    .deck-ico {
+      width: 42px; height: 42px; border-radius: 13px; background: var(--card-elev);
+      display: grid; place-items: center; font-size: 20px; flex-shrink: 0;
+    }
+    .deck-info { flex: 1; min-width: 0; }
+    .deck-head { display: flex; align-items: center; gap: 6px; }
+    .tag {
+      font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 6px;
+      background: var(--accent-soft); color: var(--accent); flex-shrink: 0;
+    }
+    .tag.fipi { background: var(--fipi-soft); color: var(--fipi); }
+    .deck-title { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .deck-sub { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .deck-stat { text-align: right; font-size: 12px; font-weight: 700; color: var(--muted); flex-shrink: 0; }
+    .deck-stat b { color: var(--ok); }
+
+    .study-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .back-pill {
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      padding: 8px 12px; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .streak-dots { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; max-width: 112px; justify-content: flex-end; }
+    .s-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--card-elev); border: 1px solid var(--border); }
+    .s-dot.on { background: var(--ok); border-color: var(--ok); box-shadow: 0 0 6px var(--ok); }
+
+    .card-stage { perspective: 1200px; flex: 1; min-height: 375px; display: flex; align-items: stretch; }
+    .flashcard {
+      position: relative; width: 100%; min-height: 375px;
+      transform-style: preserve-3d; transition: transform .4s cubic-bezier(.22,.85,.32,1);
+      cursor: pointer; user-select: none;
+    }
+    .flashcard.flipped { transform: rotateY(180deg); }
+    .face {
+      position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      background: var(--card); border: 1px solid var(--border); border-radius: 24px;
+      padding: 20px 18px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .face.back { transform: rotateY(180deg); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+    .face-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); gap: 8px; }
+    .kind-pill {
+      font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 99px;
+      background: var(--fipi-soft); color: var(--fipi);
+    }
+    .face-body {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; gap: 12px; padding: 10px 2px; overflow-y: auto;
+    }
+    .word-front {
+      font-size: clamp(17px, 4.6vw, 22px); font-weight: 700; line-height: 1.4;
+      letter-spacing: -0.015em; width: 100%; overflow-x: auto;
+    }
+    .word-back {
+      font-size: clamp(15px, 4.1vw, 18px); font-weight: 600; line-height: 1.5;
+      color: var(--text); width: 100%; overflow-x: auto; text-align: left;
+    }
+    .word-back.centered { text-align: center; }
+    .word-back .tex-display, .word-back .katex-display {
+      color: var(--ok); margin: 8px 0; overflow-x: auto; overflow-y: hidden; padding: 2px 0;
+    }
+    .hint-box {
+      font-size: 12.5px; line-height: 1.45; color: var(--muted);
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 10px 12px; border-radius: 12px; width: 100%; text-align: left;
+    }
+    .tap-tip { text-align: center; font-size: 12px; color: var(--muted); opacity: 0.75; }
+
+    /* KaTeX tuning for mobile readability */
+    .katex { font-size: 1.08em; }
+    .katex-display { margin: 0.45em 0 !important; }
+    .katex-display > .katex { font-size: 1.15em; }
+    .hint-box .katex { font-size: 1em; color: var(--text); }
+
+    /* Built-in offline TeX fallback styling */
+    .tex-inline { font-family: "Times New Roman", "STIX Two Math", Georgia, serif; font-style: italic; white-space: nowrap; }
+    .tex-display {
+      display: block; text-align: center; margin: 8px 0;
+      font-family: "Times New Roman", "STIX Two Math", Georgia, serif;
+      font-size: 1.16em; line-height: 1.45;
+    }
+    .tex-roman { font-style: normal; font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; font-size: 0.88em; }
+    .tf { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 2px; line-height: 1.15; }
+    .tfn { border-bottom: 1.2px solid currentColor; padding: 0 3px 1px; }
+    .tfd { padding: 1px 3px 0; }
+    .tsqrt { display: inline-flex; align-items: stretch; vertical-align: middle; }
+    .tsqrt-rad { font-size: 1.15em; margin-right: 1px; line-height: 1; }
+    .tsqrt-in { border-top: 1.2px solid currentColor; padding: 1px 3px 0; }
+    .tvec { position: relative; display: inline-block; padding-top: 2px; }
+    .tvec::before { content: "→"; position: absolute; top: -0.58em; left: 50%; transform: translateX(-50%); font-size: 0.65em; font-style: normal; }
+    .tbar { border-top: 1.2px solid currentColor; padding-top: 1px; display: inline-block; }
+    .tcases { display: inline-flex; align-items: center; text-align: left; }
+    .tcases-brace { font-size: 2.3em; font-weight: 300; line-height: 0.9; margin-right: 5px; font-style: normal; }
+    .tcases-rows { display: flex; flex-direction: column; gap: 4px; }
+    sub, sup { font-size: 0.72em; line-height: 0; }
+
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .act-btn {
+      border: 1px solid transparent; border-radius: 16px; padding: 15px 12px;
+      font-size: 15px; font-weight: 700; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      transition: transform .1s ease, opacity .2s ease;
+    }
+    .act-btn:active { transform: scale(0.97); }
+    .act-btn.disabled { opacity: 0.35; pointer-events: none; }
+    .act-btn.bad { background: var(--bad-soft); color: var(--bad); border-color: color-mix(in srgb, var(--bad) 30%, transparent); }
+    .act-btn.ok { background: var(--ok-soft); color: var(--ok); border-color: color-mix(in srgb, var(--ok) 30%, transparent); }
+    .act-btn small { font-size: 11px; font-weight: 500; opacity: 0.85; }
+
+    .search-row { display: flex; gap: 8px; }
+    input, select, textarea {
+      width: 100%; background: var(--card); border: 1px solid var(--border);
+      color: var(--text); border-radius: 13px; padding: 11px 13px; font-size: 14px;
+      font-family: inherit; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      flex-shrink: 0; background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      padding: 7px 12px; border-radius: 99px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .chip.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+    .dict-list { display: flex; flex-direction: column; gap: 8px; }
+    .dict-item {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 13px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .dict-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .dict-title { font-size: 13.5px; font-weight: 700; line-height: 1.35; }
+    .dict-formula { font-size: 13.5px; line-height: 1.45; color: var(--ok); overflow-x: auto; }
+    .dict-hint { font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .badge {
+      font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 8px; flex-shrink: 0;
+      background: var(--surface); color: var(--muted);
+    }
+    .badge.done { background: var(--ok-soft); color: var(--ok); }
+
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 15px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .panel h3 { margin: 0; font-size: 15px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .btn {
+      border: 1px solid var(--border); background: var(--card-elev); color: var(--text);
+      padding: 11px 14px; border-radius: 13px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .btn.primary { background: var(--accent); color: #11111b; border: none; }
+    .btn.danger { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+
+    nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 480px; z-index: 30;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted); cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 11px; font-weight: 600; padding: 4px 0;
+    }
+    .nav-btn.active { color: var(--accent); }
+    .nav-btn span.ico { font-size: 18px; }
+    .toast {
+      position: fixed; top: 72px; left: 50%; transform: translateX(-50%) translateY(-16px);
+      background: var(--card-elev); color: var(--text); border: 1px solid var(--accent);
+      padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: all .25s ease; z-index: 50;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .tex-pill {
+      font-size: 11px; padding: 4px 9px; border-radius: 8px;
+      background: var(--ok-soft); color: var(--ok); font-weight: 600; align-self: flex-start;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <h1>ЕГЭ Физика · ФИПИ</h1>
+        <span id="hdrSub">Загрузка базы...</span>
+      </div>
+    </div>
+    <button class="icon-btn" id="themeBtn" title="Тема">🌙</button>
+  </header>
+
+  <main>
+    <section id="scrHome" class="screen active">
+      <div class="hero">
+        <div class="hero-top">
+          <div>
+            <div class="hero-num" id="totalMastered">0 / 0</div>
+            <div class="hero-sub" id="heroHint">Выучено (последние 10 из 10 верно)</div>
+          </div>
+          <div style="text-align:right">
+            <div class="hero-num" style="color:var(--accent)" id="totalPct">0%</div>
+            <div class="hero-sub" id="todayCount">Сегодня: 0</div>
+          </div>
+        </div>
+        <div class="bar"><div class="bar-fill" id="totalBar" style="width:0%"></div></div>
+      </div>
+
+      <button class="mix-btn" id="mixBtn">
+        <span>🎲 Микс всех разделов</span>
+        <small id="mixSub">Невыученные</small>
+      </button>
+
+      <div class="decks" id="deckList"></div>
+    </section>
+
+    <section id="scrStudy" class="screen">
+      <div class="study-bar">
+        <button class="back-pill" id="backHomeBtn">← Разделы</button>
+        <div style="text-align:center;min-width:0;flex:1">
+          <div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="studyTitle">Раздел</div>
+          <div style="font-size:11px;color:var(--muted)" id="studyLeft">Осталось: 0</div>
+        </div>
+        <div class="streak-dots" id="streakDots"></div>
+      </div>
+
+      <div class="card-stage">
+        <div class="flashcard" id="flashcard">
+          <div class="face front">
+            <div class="face-top">
+              <span id="cardTag">№1</span>
+              <span class="kind-pill" id="cardKind">Формула</span>
+              <span id="cardStatus">Новое</span>
+            </div>
+            <div class="face-body">
+              <div class="word-front" id="cardFront">...</div>
+            </div>
+            <div class="tap-tip">Нажми на карточку, чтобы увидеть формулу / ответ</div>
+          </div>
+          <div class="face back">
+            <div class="face-top">
+              <span id="cardTagBack">Ответ</span>
+              <span id="cardStreakLabel">Серия: 0/10</span>
+            </div>
+            <div class="face-body">
+              <div class="word-back" id="cardBack">...</div>
+              <div class="hint-box" id="cardHint">...</div>
+            </div>
+            <div class="tap-tip">Свайп влево / вправо или кнопки ниже</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="act-btn bad disabled" id="btnWrong">
+          <span>✕ Ошибся</span>
+          <small>Сброс серии · повторю скоро</small>
+        </button>
+        <button class="act-btn ok disabled" id="btnRight">
+          <span>✓ Знаю</span>
+          <small>+1 к серии</small>
+        </button>
+      </div>
+    </section>
+
+    <section id="scrDict" class="screen">
+      <div class="search-row">
+        <input id="dictSearch" placeholder="Поиск формулы, закона, обоснования..." />
+        <button class="icon-btn" id="openAddBtn" title="Добавить карточку">＋</button>
+      </div>
+      <div class="chips" id="dictChips"></div>
+      <div class="chips" id="statusChips">
+        <button class="chip active" data-st="all">Все</button>
+        <button class="chip" data-st="learning">Учу</button>
+        <button class="chip" data-st="mastered">Выучено</button>
+      </div>
+
+      <div class="panel" id="addPanel" style="display:none">
+        <h3>Новая карточка (поддерживает LaTeX $...$ и $$...$$)</h3>
+        <select id="addCat"></select>
+        <input id="addFront" placeholder="Вопрос (например: Сила Лоренца)" />
+        <textarea id="addBack" rows="2" placeholder="Ответ в TeX (например: $$F_{\text{Лор}} = |q|vB\sin\alpha$$)"></textarea>
+        <input id="addHint" placeholder="Пояснение / правило (необязательно)" />
+        <div style="display:flex;gap:8px">
+          <button class="btn primary" style="flex:1" id="saveCardBtn">Сохранить</button>
+          <button class="btn" id="cancelAddBtn">Отмена</button>
+        </div>
+      </div>
+
+      <div class="dict-list" id="dictList"></div>
+    </section>
+
+    <section id="scrStats" class="screen">
+      <div class="panel">
+        <h3>Движок формул TeX</h3>
+        <div class="tex-pill" id="texEngineBadge">Инициализация TeX...</div>
+        <div class="hero-sub">В собранном APK используется локальный офлайн KaTeX; при открытии отдельного HTML-файла — KaTeX CDN с автоматическим офлайн-резервом.</div>
+      </div>
+
+      <div class="panel">
+        <h3>Порог запоминания</h3>
+        <div class="hero-sub">Карточка считается выученной, если последние N ответов подряд по ней были верными:</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px" id="thresholdBtns">
+          <button class="btn" data-th="5">5 из 5</button>
+          <button class="btn" data-th="7">7 из 7</button>
+          <button class="btn" data-th="10">10 из 10</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Импорт и экспорт базы (JSON)</h3>
+        <div class="hero-sub">Сохраняй резервную копию прогресса или добавляй свои карточки с формулами.</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <button class="btn primary" id="importBtn">📥 Импорт JSON</button>
+          <button class="btn" id="exportBtn">📤 Экспорт JSON</button>
+        </div>
+        <input type="file" id="importFile" accept=".json" style="display:none" />
+      </div>
+
+      <div class="panel">
+        <h3>Прогресс по разделам</h3>
+        <div id="statsBreakdown" style="display:flex;flex-direction:column;gap:10px"></div>
+      </div>
+
+      <div class="panel">
+        <h3>Сброс</h3>
+        <button class="btn danger" id="resetBtn">Сбросить весь прогресс</button>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button class="nav-btn active" data-nav="scrHome"><span class="ico">📚</span>Разделы</button>
+    <button class="nav-btn" data-nav="scrStudy"><span class="ico">🃏</span>Учить</button>
+    <button class="nav-btn" data-nav="scrDict"><span class="ico">📖</span>Справочник</button>
+    <button class="nav-btn" data-nav="scrStats"><span class="ico">⚙️</span>Прогресс</button>
+  </nav>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="./data.js"></script>
+<script>
+(() => {
+  // =========================================================================
+  // 1. HYBRID TeX ENGINE (Local KaTeX -> CDN KaTeX -> Built-in Offline TeX)
+  // =========================================================================
+  let texMode = window.katex ? 'KaTeX (локально · офлайн)' : 'Встроенный офлайн TeX';
+
+  function escHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function extractBrace(str, idx) {
+    if (str[idx] !== '{') return null;
+    let depth = 0;
+    for (let i = idx; i < str.length; i++) {
+      if (str[i] === '{') depth++;
+      else if (str[i] === '}') {
+        depth--;
+        if (depth === 0) return { content: str.slice(idx + 1, i), end: i + 1 };
+      }
+    }
+    return null;
+  }
+
+  const SYMBOLS = {
+    '\\\\alpha': 'α', '\\\\beta': 'β', '\\\\gamma': 'γ', '\\\\delta': 'δ',
+    '\\\\varepsilon': 'ε', '\\\\epsilon': 'ε', '\\\\eta': 'η', '\\\\theta': 'θ',
+    '\\\\lambda': 'λ', '\\\\mu': 'μ', '\\\\nu': 'ν', '\\\\pi': 'π', '\\\\rho': 'ρ',
+    '\\\\sigma': 'σ', '\\\\tau': 'τ', '\\\\varphi': 'φ', '\\\\phi': 'φ', '\\\\omega': 'ω',
+    '\\\\Delta': 'Δ', '\\\\Phi': 'Φ', '\\\\Gamma': 'Γ', '\\\\Omega': 'Ω', '\\\\Sigma': 'Σ',
+    '\\\\sum': '∑', '\\\\infty': '∞', '\\\\cdot': '·', '\\\\times': '×', '\\\\pm': '±',
+    '\\\\le': '≤', '\\\\ge': '≥', '\\\\ne': '≠', '\\\\approx': '≈', '\\\\equiv': '≡',
+    '\\\\Rightarrow': '⇒', '\\\\to': '→', '\\\\perp': '⊥', '\\\\parallel': '∥',
+    '\\\\uparrow': '↑', '\\\\downarrow': '↓', '\\\\dots': '…', '\\\\circ': '°',
+    '\\\\lfloor': '⌊', '\\\\rfloor': '⌋', '\\\\sin': '<span class="tex-roman">sin</span>',
+    '\\\\cos': '<span class="tex-roman">cos</span>', '\\\\tan': '<span class="tex-roman">tg</span>',
+    '\\\\max': '<span class="tex-roman">max</span>', '\\\\min': '<span class="tex-roman">min</span>',
+    '\\\\lim': '<span class="tex-roman">lim</span>',
+    '\\\\quad': '&nbsp;&nbsp;', '\\\\qquad': '&nbsp;&nbsp;&nbsp;&nbsp;',
+    '\\\\,': '&thinsp;', '\\\\;': '&nbsp;', '\\\\ ': '&nbsp;', '\\\\%': '%',
+    '\\\\left\\(': '(', '\\\\right\\)': ')', '\\\\left\\[': '[', '\\\\right\\]': ']',
+    '\\\\left\\|': '|', '\\\\right\\|': '|'
+  };
+
+  function fallbackMath(tex) {
+    let s = tex.trim();
+    s = s.replace(/\\begin\{cases\}([\s\S]*?)\\end\{cases\}/g, (_, body) => {
+      const rows = body.split('\\\\').map(r => `<div>${fallbackMath(r)}</div>`).join('');
+      return `<span class="tcases"><span class="tcases-brace">{</span><span class="tcases-rows">${rows}</span></span>`;
+    });
+    let guard = 0;
+    while (guard++ < 40) {
+      let changed = false;
+      for (const cmd of ['\\\\dfrac', '\\\\frac']) {
+        const re = new RegExp(cmd + '\\s*\\{');
+        const m = re.exec(s);
+        if (m) {
+          const a = extractBrace(s, m.index + m[0].length - 1);
+          if (a) {
+            let bStart = a.end;
+            while (s[bStart] === ' ') bStart++;
+            const b = extractBrace(s, bStart);
+            if (b) {
+              const rep = `<span class="tf"><span class="tfn">${fallbackMath(a.content)}</span><span class="tfd">${fallbackMath(b.content)}</span></span>`;
+              s = s.slice(0, m.index) + rep + s.slice(b.end);
+              changed = true;
+            }
+          }
+        }
+      }
+      for (const [cmd, fn] of [
+        ['\\\\sqrt', c => `<span class="tsqrt"><span class="tsqrt-rad">√</span><span class="tsqrt-in">${fallbackMath(c)}</span></span>`],
+        ['\\\\vec', c => `<span class="tvec">${fallbackMath(c)}</span>`],
+        ['\\\\overline', c => `<span class="tbar">${fallbackMath(c)}</span>`],
+        ['\\\\tilde', c => `${fallbackMath(c)}&#x0303;`],
+        ['\\\\text', c => `<span class="tex-roman">${escHtml(c)}</span>`],
+        ['\\\\mathcal', c => c === 'E' ? '<span class="tex-roman">ℰ</span>' : escHtml(c)],
+      ]) {
+        const re = new RegExp(cmd + '\\s*\\{');
+        const m = re.exec(s);
+        if (m) {
+          const a = extractBrace(s, m.index + m[0].length - 1);
+          if (a) {
+            s = s.slice(0, m.index) + fn(a.content) + s.slice(a.end);
+            changed = true;
+          }
+        }
+      }
+      if (!changed) break;
+    }
+    s = s.replace(/\{,\}/g, ',');
+    let g2 = 0;
+    while (g2++ < 30) {
+      let ch2 = false;
+      for (const [sym, tag] of [['_', 'sub'], ['^', 'sup']]) {
+        const idx = s.indexOf(sym + '{');
+        if (idx !== -1) {
+          const a = extractBrace(s, idx + 1);
+          if (a) {
+            s = s.slice(0, idx) + `<${tag}>${fallbackMath(a.content)}</${tag}>` + s.slice(a.end);
+            ch2 = true;
+          }
+        }
+      }
+      if (!ch2) break;
+    }
+    s = s.replace(/_([a-zA-Z0-9])/g, '<sub>$1</sub>');
+    s = s.replace(/\^([a-zA-Z0-9\+\-])/g, '<sup>$1</sup>');
+    for (const [k, v] of Object.entries(SYMBOLS)) {
+      s = s.replace(new RegExp(k + '(?![a-zA-Z])', 'g'), v);
+    }
+    return s;
+  }
+
+  function renderMathFragment(tex, displayMode) {
+    if (window.katex) {
+      try {
+        return window.katex.renderToString(tex, {
+          displayMode,
+          throwOnError: false,
+          strict: false
+        });
+      } catch {}
+    }
+    const html = fallbackMath(tex);
+    return displayMode ? `<div class="tex-display">${html}</div>` : `<span class="tex-inline">${html}</span>`;
+  }
+
+  function renderRichTex(text) {
+    if (!text) return '';
+    const parts = String(text).split('$$');
+    let out = '';
+    for (let i = 0; i < parts.length; i++) {
+      if (i % 2 === 1) {
+        out += renderMathFragment(parts[i], true);
+      } else {
+        const sub = parts[i].split('$');
+        for (let j = 0; j < sub.length; j++) {
+          if (j % 2 === 1) {
+            out += renderMathFragment(sub[j], false);
+          } else {
+            let plain = escHtml(sub[j]);
+            plain = plain.replace(/`([^`]+)`/g, '<code style="background:var(--surface);padding:1px 5px;border-radius:5px">$1</code>');
+            plain = plain.replace(/\n/g, '<br/>');
+            out += plain;
+          }
+        }
+      }
+    }
+    return out;
+  }
+
+  // Load KaTeX from CDN automatically if local vendor wasn't bundled (standalone phone HTML)
+  function ensureKatexLoaded() {
+    if (window.katex) {
+      texMode = 'KaTeX (локально · офлайн)';
+      updateTexBadge();
+      return;
+    }
+    const css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css';
+    document.head.appendChild(css);
+
+    const sc = document.createElement('script');
+    sc.src = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js';
+    sc.onload = () => {
+      texMode = 'KaTeX (CDN · активен)';
+      updateTexBadge();
+      rerenderActive();
+    };
+    sc.onerror = () => {
+      texMode = 'Встроенный офлайн TeX';
+      updateTexBadge();
+    };
+    document.head.appendChild(sc);
+  }
+
+  function updateTexBadge() {
+    const el = document.getElementById('texEngineBadge');
+    if (el) el.textContent = '✓ ' + texMode;
+  }
+
+  function rerenderActive() {
+    if (currentCard && document.getElementById('scrStudy').classList.contains('active')) {
+      renderCurrentCardBody();
+    }
+    if (document.getElementById('scrDict').classList.contains('active')) {
+      renderDictList();
+    }
+  }
+
+  // =========================================================================
+  // 2. APP STATE & ANKI ENGINE (10/10 MASTERY)
+  // =========================================================================
+  const STORE_KEY = 'ege_phys_fipi2026_v1';
+  const defaultState = {
+    theme: 'dark',
+    threshold: 10,
+    progress: {},
+    customCards: [],
+    today: { date: new Date().toISOString().slice(0, 10), count: 0 }
+  };
+
+  let state = loadState();
+  let activeCat = 'mix';
+  let queue = [];
+  let currentCard = null;
+  let isFlipped = false;
+  let dictCatFilter = 'all';
+  let dictStatusFilter = 'all';
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return structuredClone(defaultState);
+      const parsed = JSON.parse(raw);
+      const todayStr = new Date().toISOString().slice(0, 10);
+      if (!parsed.today || parsed.today.date !== todayStr) {
+        parsed.today = { date: todayStr, count: 0 };
+      }
+      return Object.assign(structuredClone(defaultState), parsed);
+    } catch { return structuredClone(defaultState); }
+  }
+  function saveState() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+  function allCards() { return [...window.EGE_CARDS, ...(state.customCards || [])]; }
+  function getProg(id) {
+    if (!state.progress[id]) state.progress[id] = { history: [], streak: 0, total: 0 };
+    return state.progress[id];
+  }
+  function isMastered(id) {
+    const p = state.progress[id];
+    if (!p || !p.history || p.history.length < state.threshold) return false;
+    return p.history.slice(-state.threshold).every(Boolean);
+  }
+  function getRecentOk(id) {
+    const p = state.progress[id];
+    if (!p || !p.history) return 0;
+    let s = 0;
+    for (let i = p.history.length - 1; i >= 0; i--) {
+      if (p.history[i]) s++; else break;
+    }
+    return Math.min(s, state.threshold);
+  }
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+  function vibrate(ms) { if (navigator.vibrate) navigator.vibrate(ms); }
+
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', state.theme);
+    document.getElementById('themeBtn').textContent = state.theme === 'dark' ? '🌙' : '☀️';
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', state.theme === 'dark' ? '#11111b' : '#eff1f5');
+  }
+
+  function switchScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.nav === id));
+    if (id === 'scrHome') renderHome();
+    if (id === 'scrDict') renderDict();
+    if (id === 'scrStats') renderStats();
+    if (id === 'scrStudy' && !currentCard) startSession(activeCat);
+  }
+
+  function renderHome() {
+    const cards = allCards();
+    const mastered = cards.filter(c => isMastered(c.id)).length;
+    const pct = cards.length ? Math.round((mastered / cards.length) * 100) : 0;
+    document.getElementById('hdrSub').textContent = `${cards.length} карточек · ${window.EGE_CATEGORIES.length} разделов · TeX`;
+    document.getElementById('totalMastered').textContent = `${mastered} / ${cards.length}`;
+    document.getElementById('heroHint').textContent = `Выучено (последние ${state.threshold} из ${state.threshold} верно)`;
+    document.getElementById('totalPct').textContent = `${pct}%`;
+    document.getElementById('todayCount').textContent = `Сегодня: ${state.today.count}`;
+    document.getElementById('totalBar').style.width = `${pct}%`;
+    document.getElementById('mixSub').textContent = `Осталось ${cards.length - mastered}`;
+
+    const list = document.getElementById('deckList');
+    list.innerHTML = '';
+    for (const cat of window.EGE_CATEGORIES) {
+      const catCards = cards.filter(c => c.cat === cat.id);
+      const catMastered = catCards.filter(c => isMastered(c.id)).length;
+      const el = document.createElement('div');
+      el.className = 'deck';
+      el.innerHTML = `
+        <div class="deck-ico">${cat.icon}</div>
+        <div class="deck-info">
+          <div class="deck-head">
+            <span class="tag">${cat.task}</span>
+            ${cat.fipi ? '<span class="tag fipi">ФИПИ</span>' : ''}
+            <span class="deck-title">${cat.title}</span>
+          </div>
+          <div class="deck-sub">${cat.subtitle}</div>
+        </div>
+        <div class="deck-stat"><b>${catMastered}</b>/${catCards.length}</div>
+      `;
+      el.onclick = () => { startSession(cat.id); switchScreen('scrStudy'); };
+      list.appendChild(el);
+    }
+  }
+
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function startSession(catId) {
+    activeCat = catId;
+    const cards = allCards().filter(c => catId === 'mix' || c.cat === catId);
+    const unmastered = cards.filter(c => !isMastered(c.id));
+    queue = shuffle(unmastered.length ? unmastered : cards);
+    const catObj = window.EGE_CATEGORIES.find(c => c.id === catId);
+    document.getElementById('studyTitle').textContent = catObj ? `${catObj.task} · ${catObj.title}` : 'Микс всех разделов';
+    nextCard();
+  }
+
+  function renderCurrentCardBody() {
+    if (!currentCard) return;
+    document.getElementById('cardFront').innerHTML = renderRichTex(currentCard.front);
+    const backEl = document.getElementById('cardBack');
+    backEl.innerHTML = renderRichTex(currentCard.back);
+    const isShortFormula = currentCard.kind === 'Формула' && !currentCard.back.includes('\n•') && currentCard.back.length < 180;
+    backEl.classList.toggle('centered', isShortFormula);
+    document.getElementById('cardHint').innerHTML = renderRichTex(currentCard.hint || 'Запомни формулу и границы её применимости.');
+  }
+
+  function nextCard() {
+    isFlipped = false;
+    const fc = document.getElementById('flashcard');
+    fc.classList.remove('flipped');
+    document.getElementById('btnWrong').classList.add('disabled');
+    document.getElementById('btnRight').classList.add('disabled');
+
+    if (!queue.length) {
+      startSession(activeCat);
+      toast('Круг пройден! Перемешал оставшиеся.');
+      return;
+    }
+    currentCard = queue.shift();
+    const catObj = window.EGE_CATEGORIES.find(c => c.id === currentCard.cat);
+    const streak = getRecentOk(currentCard.id);
+    const mastered = isMastered(currentCard.id);
+
+    document.getElementById('studyLeft').textContent = `В очереди: ${queue.length + 1}`;
+    document.getElementById('cardTag').textContent = catObj ? catObj.task : currentCard.cat;
+    document.getElementById('cardKind').textContent = currentCard.kind || 'Формула';
+    document.getElementById('cardTagBack').textContent = `${catObj ? catObj.task : ''} · ${currentCard.kind || 'Ответ'}`;
+    document.getElementById('cardStatus').textContent = mastered ? 'Выучено ✓' : (streak > 0 ? `Учу (${streak}/${state.threshold})` : 'Новое');
+    document.getElementById('cardStreakLabel').textContent = `Серия: ${streak}/${state.threshold}`;
+
+    renderCurrentCardBody();
+
+    const dots = document.getElementById('streakDots');
+    dots.innerHTML = '';
+    for (let i = 0; i < state.threshold; i++) {
+      const d = document.createElement('div');
+      d.className = 's-dot' + (i < streak ? ' on' : '');
+      dots.appendChild(d);
+    }
+  }
+
+  function flipCard() {
+    if (!currentCard) return;
+    isFlipped = !isFlipped;
+    document.getElementById('flashcard').classList.toggle('flipped', isFlipped);
+    if (isFlipped) {
+      document.getElementById('btnWrong').classList.remove('disabled');
+      document.getElementById('btnRight').classList.remove('disabled');
+      vibrate(12);
+    }
+  }
+
+  function answer(ok) {
+    if (!currentCard || !isFlipped) return;
+    const p = getProg(currentCard.id);
+    p.history = (p.history || []).concat(ok).slice(-20);
+    p.streak = ok ? getRecentOk(currentCard.id) : 0;
+    p.total = (p.total || 0) + 1;
+    state.today.count++;
+    saveState();
+
+    if (!ok) {
+      vibrate([25, 30, 25]);
+      const insertAt = Math.min(queue.length, 2 + Math.floor(Math.random() * 3));
+      queue.splice(insertAt, 0, currentCard);
+    } else {
+      vibrate(15);
+      if (isMastered(currentCard.id)) {
+        toast('Выучено! 🎉');
+      } else {
+        const insertAt = Math.min(queue.length, 6 + Math.floor(Math.random() * 8));
+        queue.splice(insertAt, 0, currentCard);
+      }
+    }
+    nextCard();
+  }
+
+  function renderDict() {
+    const chips = document.getElementById('dictChips');
+    if (!chips.children.length) {
+      const allBtn = document.createElement('button');
+      allBtn.className = 'chip active';
+      allBtn.textContent = 'Все разделы';
+      allBtn.onclick = () => { dictCatFilter = 'all'; updateDictChips(); renderDictList(); };
+      chips.appendChild(allBtn);
+      const addSel = document.getElementById('addCat');
+      for (const cat of window.EGE_CATEGORIES) {
+        const b = document.createElement('button');
+        b.className = 'chip';
+        b.dataset.cat = cat.id;
+        b.textContent = `${cat.icon} ${cat.title}`;
+        b.onclick = () => { dictCatFilter = cat.id; updateDictChips(); renderDictList(); };
+        chips.appendChild(b);
+
+        const opt = document.createElement('option');
+        opt.value = cat.id;
+        opt.textContent = `${cat.task} · ${cat.title}`;
+        addSel.appendChild(opt);
+      }
+    }
+    renderDictList();
+  }
+  function updateDictChips() {
+    document.querySelectorAll('#dictChips .chip').forEach(b => {
+      b.classList.toggle('active', (b.dataset.cat || 'all') === dictCatFilter);
+    });
+  }
+  function renderDictList() {
+    const q = document.getElementById('dictSearch').value.trim().toLowerCase();
+    const list = document.getElementById('dictList');
+    const filtered = allCards().filter(c => {
+      if (dictCatFilter !== 'all' && c.cat !== dictCatFilter) return false;
+      const m = isMastered(c.id);
+      if (dictStatusFilter === 'mastered' && !m) return false;
+      if (dictStatusFilter === 'learning' && m) return false;
+      if (q && !(c.front.toLowerCase().includes(q) || c.back.toLowerCase().includes(q) || (c.hint || '').toLowerCase().includes(q) || (c.kind || '').toLowerCase().includes(q))) return false;
+      return true;
+    });
+    list.innerHTML = '';
+    for (const c of filtered.slice(0, 80)) {
+      const m = isMastered(c.id);
+      const st = getRecentOk(c.id);
+      const item = document.createElement('div');
+      item.className = 'dict-item';
+      item.innerHTML = `
+        <div class="dict-top">
+          <div class="dict-title">${renderRichTex(c.front)}</div>
+          <span class="badge ${m ? 'done' : ''}">${m ? '✓' : `${st}/${state.threshold}`}</span>
+        </div>
+        <div class="dict-formula">${renderRichTex(c.back)}</div>
+        ${c.hint ? `<div class="dict-hint">${renderRichTex(c.hint)}</div>` : ''}
+      `;
+      list.appendChild(item);
+    }
+    if (filtered.length > 80) {
+      const more = document.createElement('div');
+      more.style.cssText = 'text-align:center;font-size:12px;color:var(--muted);padding:8px';
+      more.textContent = `Показано 80 из ${filtered.length} — выбери раздел или уточни поиск`;
+      list.appendChild(more);
+    }
+  }
+
+  function renderStats() {
+    updateTexBadge();
+    document.querySelectorAll('#thresholdBtns button').forEach(b => {
+      b.classList.toggle('primary', Number(b.dataset.th) === state.threshold);
+    });
+    const cards = allCards();
+    const box = document.getElementById('statsBreakdown');
+    box.innerHTML = '';
+    for (const cat of window.EGE_CATEGORIES) {
+      const cc = cards.filter(c => c.cat === cat.id);
+      const cm = cc.filter(c => isMastered(c.id)).length;
+      const pct = cc.length ? Math.round((cm / cc.length) * 100) : 0;
+      const row = document.createElement('div');
+      row.innerHTML = `
+        <div class="row-between" style="font-size:13px;margin-bottom:4px">
+          <span>${cat.icon} ${cat.title}</span>
+          <span style="color:var(--muted)">${cm}/${cc.length} (${pct}%)</span>
+        </div>
+        <div class="bar"><div class="bar-fill" style="width:${pct}%"></div></div>
+      `;
+      box.appendChild(row);
+    }
+  }
+
+  document.getElementById('themeBtn').onclick = () => {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    saveState(); applyTheme();
+  };
+  document.getElementById('mixBtn').onclick = () => { startSession('mix'); switchScreen('scrStudy'); };
+  document.getElementById('backHomeBtn').onclick = () => switchScreen('scrHome');
+  document.getElementById('flashcard').onclick = flipCard;
+  document.getElementById('btnWrong').onclick = () => answer(false);
+  document.getElementById('btnRight').onclick = () => answer(true);
+  document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => switchScreen(b.dataset.nav));
+  document.getElementById('dictSearch').oninput = renderDictList;
+  document.querySelectorAll('#statusChips .chip').forEach(b => {
+    b.onclick = () => {
+      dictStatusFilter = b.dataset.st;
+      document.querySelectorAll('#statusChips .chip').forEach(x => x.classList.toggle('active', x === b));
+      renderDictList();
+    };
+  });
+  document.getElementById('openAddBtn').onclick = () => {
+    const p = document.getElementById('addPanel');
+    p.style.display = p.style.display === 'none' ? 'flex' : 'none';
+  };
+  document.getElementById('cancelAddBtn').onclick = () => { document.getElementById('addPanel').style.display = 'none'; };
+  document.getElementById('saveCardBtn').onclick = () => {
+    const front = document.getElementById('addFront').value.trim();
+    const back = document.getElementById('addBack').value.trim();
+    const hint = document.getElementById('addHint').value.trim();
+    const cat = document.getElementById('addCat').value;
+    if (!front || !back) return toast('Заполни вопрос и ответ');
+    state.customCards.push({ id: 'custom_' + Date.now(), cat, kind: 'Своя', front, back, hint });
+    saveState();
+    document.getElementById('addFront').value = '';
+    document.getElementById('addBack').value = '';
+    document.getElementById('addHint').value = '';
+    document.getElementById('addPanel').style.display = 'none';
+    renderDictList();
+    toast('Карточка добавлена!');
+  };
+  document.querySelectorAll('#thresholdBtns button').forEach(b => {
+    b.onclick = () => {
+      state.threshold = Number(b.dataset.th);
+      saveState(); renderStats();
+      toast(`Порог: ${state.threshold} из ${state.threshold} подряд`);
+    };
+  });
+  document.getElementById('exportBtn').onclick = () => {
+    const blob = new Blob([JSON.stringify({ cards: allCards(), progress: state.progress }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'ege-phys-fipi-2026-backup.json';
+    a.click();
+  };
+  document.getElementById('importBtn').onclick = () => document.getElementById('importFile').click();
+  document.getElementById('importFile').onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      const incoming = Array.isArray(data) ? data : (data.cards || []);
+      const existingIds = new Set(allCards().map(c => c.id));
+      let added = 0;
+      for (const c of incoming) {
+        if (c.front && c.back && c.cat) {
+          const id = c.id || ('imp_' + Date.now() + '_' + added);
+          if (!existingIds.has(id)) {
+            state.customCards.push({ id, cat: c.cat, kind: c.kind || 'Импорт', front: c.front, back: c.back, hint: c.hint || '' });
+            existingIds.add(id);
+            added++;
+          }
+        }
+      }
+      saveState(); renderHome();
+      toast(`Импортировано карточек: ${added}`);
+    } catch { toast('Ошибка чтения JSON'); }
+    e.target.value = '';
+  };
+  document.getElementById('resetBtn').onclick = () => {
+    if (confirm('Сбросить весь прогресс запоминания?')) {
+      state.progress = {};
+      state.today.count = 0;
+      saveState(); renderStats(); renderHome();
+      toast('Прогресс сброшен');
+    }
+  };
+
+  let touchX = 0;
+  const stage = document.getElementById('flashcard');
+  stage.addEventListener('touchstart', e => { touchX = e.changedTouches[0].screenX; }, { passive: true });
+  stage.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].screenX - touchX;
+    if (isFlipped && Math.abs(dx) > 65) answer(dx > 0);
+  }, { passive: true });
+
+  document.addEventListener('keydown', e => {
+    if (!document.getElementById('scrStudy').classList.contains('active')) return;
+    if (e.code === 'Space') { e.preventDefault(); flipCard(); }
+    if (e.code === 'ArrowLeft' && isFlipped) answer(false);
+    if (e.code === 'ArrowRight' && isFlipped) answer(true);
+  });
+
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  applyTheme();
+  renderHome();
+  ensureKatexLoaded();
+})();
+</script>
+</body>
+</html>
