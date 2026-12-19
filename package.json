@@ -1,0 +1,13 @@
+{
+  "name": "ege-phys-fipi-2026",
+  "version": "1.0.0",
+  "description": "Карточки ЕГЭ по физике с офлайн TeX-рендером (кодификатор ФИПИ 2026 + обоснования 2-й части)",
+  "dependencies": {
+    "@capacitor/android": "^6.1.0",
+    "@capacitor/core": "^6.1.0",
+    "katex": "^0.16.11"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.0"
+  }
+}

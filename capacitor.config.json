@@ -1,0 +1,8 @@
+{
+  "appId": "ru.ege.physics.fipi2026",
+  "appName": "ЕГЭ Физика ФИПИ",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#11111b"
+  }
+}
